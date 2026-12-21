@@ -6,7 +6,7 @@
 
 A small service that accepts freeform feedback text, asks an AI model to extract structured content, validates it against a Zod contract, stores it in memory, and exposes it via a typed API and a minimal dashboard. Infrastructure is described in AWS CDK (not deployed).
 
-**Stack (chosen for speed and explainability):** TypeScript throughout. NestJS + Zod (API), React + Vite (dashboard), Jest + supertest (tests), AWS CDK (IaC). NestJS is the stack I know best, so I can extend it live in the interview without friction. I use Zod rather than class-validator so the contract is a single source of truth, shared by the API, the model-output gate and the dashboard types.
+**Stack (chosen for speed and explainability):** TypeScript throughout. NestJS + Zod (API), React + Vite (dashboard), Jest + supertest (tests), AWS CDK (IaC). NestJS is the stack I know best, so I can extend it live in the interview without friction. I use Zod rather than class-validator so the contract is a single source of truth, shared by the API input, the model-output gate and the stored record. (The dashboard later got its own copy of the types so the frontend has no dependency on backend source; see section 9.)
 
 **NestJS shape (kept deliberately small):** one `FeedbackModule` with a controller, a service and an in-memory repository. A global-style `ZodValidationPipe` validates request bodies. The AI provider sits behind a one-method interface (`FeedbackExtractor`), injected by a DI token, with a real implementation and a mock one for offline runs. Tests swap the extractor with `Test.createTestingModule(...).overrideProvider(...)`, which makes the invalid-model-output scenarios easy to drive. An exception filter maps `ExtractionInvalidError` to `502 EXTRACTION_INVALID`.
 
@@ -127,3 +127,4 @@ The plan above is the original, committed before any code. What changed during e
 - **Dashboard aggregates:** counts by category, severity, sentiment and status. "% resolved" was dropped because there is no way
   to change `status` (the status-update endpoint is in the Out list), so it would always read 0%.
 - **Pinned versions:** NestJS 11 and TypeScript 5.9 (newer majors broke the Jest setup).
+- **Frontend decoupled:** the dashboard no longer imports types from the backend; it keeps its own `frontend/src/types.ts`. Trade-off: contract changes are mirrored by hand.

@@ -105,6 +105,6 @@ Secrets Manager holds the model key (set the value out-of-band after deploy); Dy
 
 ```
 backend/   NestJS API (Zod contract, extraction gate, in-memory repo, Lambda entry) + Jest tests
-frontend/  React + Vite + Mantine dashboard (imports its types from the backend contract)
+frontend/  React + Vite + Mantine dashboard (standalone: shares no source code with the backend)
 infra/     AWS CDK stack
 ```
