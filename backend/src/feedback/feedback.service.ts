@@ -14,7 +14,8 @@ export class FeedbackService {
 
   async submit(text: string): Promise<FeedbackRecord> {
     // The model supplies content only; the gate guarantees it conforms or throws.
-    const content = await extractWithGate(this.extractor, text);
+    const timeoutMs = Number(process.env.EXTRACTOR_TIMEOUT_MS) || undefined;
+    const content = await extractWithGate(this.extractor, text, { timeoutMs });
 
     // Everything else is owned by our code, never by the model.
     const record = FeedbackRecordSchema.parse({
