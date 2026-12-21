@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FeedbackModule } from './feedback/feedback.module';
 
-// Skeleton only: FeedbackModule (controller, service, repository, gate) does not exist yet.
-// It is built AFTER the failing Scenario 2 test is committed.
-@Module({})
+@Module({ imports: [FeedbackModule] })
 export class AppModule {}
