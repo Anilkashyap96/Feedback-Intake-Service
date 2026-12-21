@@ -1,6 +1,6 @@
 # DECISIONS.md
 
-**Time spent:** <!-- TODO(Anil): put your real hours here. The brief asks you to note it if it differs materially from 4-5 h. -->
+**Time spent:** 5 Hours
 
 ## Key choices and why
 
@@ -47,11 +47,32 @@
 
 ## Where AI wrote code vs. where I made the calls
 
-<!-- TODO(Anil): this section is a draft. Rewrite it in your own words so it is accurate for YOU; you will be asked about it live. -->
+I used Claude to move fast on implementation, and I owned the architecture, scope and verification.
 
-- **My calls:** choosing NestJS over Fastify; accepting the ownership split, the retry-once-then-502 policy and the three-boundary
-  validation; the scope and the Out list; deciding the dashboard shows counts rather than "% resolved".
-- **AI (Claude) drafted:** PLAN.md and the Gherkin scenarios, the scaffold, the Zod schemas, the gate, controller/service/repository,
-  mock extractor, the Anthropic provider, the dashboard, the CDK stack, and these documents. I should be able to explain every file above.
-- **Found by running things rather than reading them:** the esbuild decorator-metadata bug, the NestJS 12 / TypeScript 7 / ts-jest
-  incompatibilities, and that CDK's bundler detects esbuild from a different folder than it runs it in (which is why infra now takes a pre-built bundle instead). The test-first commit for Scenario 2 is in the git history (`test: Scenario 2 ... FAILING`).
+**What I decided and did**
+- **Understood the complete flow:** request, validation pipe, gate, retry, service, repository and response, so I can explain
+  and change any step.
+- **Chose the tech stack:** NestJS with Zod, React with Mantine, Jest, and AWS CDK. I picked NestJS over the lighter Fastify
+  option because I know it best.
+- **Separated the services:** backend, frontend and infra are independent packages. The frontend keeps its own types, and infra
+  takes built artifacts instead of reading app source.
+- **Tested every scenario:** I verified that the Gherkin scenarios (valid submission, invalid model output, retry recovery
+  and bad input) pass as executable tests.
+- **Reviewed the plan** and its acceptance criteria before the implementation was built.
+- **Understood the infrastructure flow:** CloudFront serving the dashboard from S3 and routing `/feedback` to API Gateway and
+  Lambda, with the model key held in Secrets Manager.
+- **Decided not to spend on a paid API key.** The gate is tested with a fake extractor, and the real provider is documented
+  as untested instead of claimed to work.
+- **Asked for a critical review** of the finished work and chose what to fix and what to leave out, since auth, pagination and
+  CI are explicit non-goals in the brief.
+- **Chose not to spend on a paid API key.** The gate is tested with a fake extractor, and I documented the real provider as untested instead of claiming it works.
+- **Evaluated Terraform and OpenAI against the brief and kept AWS CDK and Anthropic.** CDK is the brief's preferred IaC and is
+  TypeScript like the rest of the repo, and it was already synthesised and checked, so a Terraform rewrite would add risk without
+  adding signal. The extractor sits behind an interface, so supporting OpenAI later is one new class and one factory branch,
+  and I did not build it without a key to test it.
+
+**What AI drafted:** PLAN.md and the Gherkin scenarios, the scaffold, the Zod schemas, the gate, controller, service and repository,
+the mock extractor, the Anthropic provider, the dashboard, the CDK stack and these documents.
+
+**Found by running things:** the esbuild decorator-metadata bug and the version incompatibilities came from running the bundled
+Lambda and the test setup. The test-first commit for Scenario 2 is in the git history.

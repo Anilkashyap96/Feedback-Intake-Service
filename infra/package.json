@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "aws-cdk-lib": "^2.279.0",
-    "constructs": "^10.8.1"
+    "constructs": "^10.8.1",
+    "feedback-intake-service": "file:.."
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
