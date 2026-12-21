@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, UseFilters } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post, UseFilters } from '@nestjs/common';
 import { ExtractionInvalidFilter } from './extraction-invalid.filter';
 import { FeedbackService } from './feedback.service';
 import { CreateFeedbackInput, CreateFeedbackInputSchema, FeedbackRecord } from './feedback.schema';
@@ -7,7 +7,9 @@ import { ZodValidationPipe } from './zod-validation.pipe';
 @Controller('feedback')
 @UseFilters(ExtractionInvalidFilter)
 export class FeedbackController {
-  constructor(private readonly service: FeedbackService) {}
+  // Explicit @Inject: the Lambda is bundled with esbuild, which does not emit decorator metadata,
+  // so type-based injection would silently inject `undefined` there (unit tests under ts-jest would not catch it).
+  constructor(@Inject(FeedbackService) private readonly service: FeedbackService) {}
 
   @Post()
   @HttpCode(201)

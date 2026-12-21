@@ -9,7 +9,7 @@ import { FEEDBACK_EXTRACTOR, FeedbackExtractor } from './feedback.tokens';
 export class FeedbackService {
   constructor(
     @Inject(FEEDBACK_EXTRACTOR) private readonly extractor: FeedbackExtractor,
-    private readonly repo: FeedbackRepository,
+    @Inject(FeedbackRepository) private readonly repo: FeedbackRepository,
   ) {}
 
   async submit(text: string): Promise<FeedbackRecord> {
