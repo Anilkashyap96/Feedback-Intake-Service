@@ -117,3 +117,13 @@ Commit sequence: `plan` → `test: scenario 2 (failing)` → `feat: contract + g
 - All scenario tests pass; `npm run dev` works from a fresh clone with no API key (mock extractor).
 - README states what is mocked.
 - Nothing from the Out list has been built.
+
+## 9. Changes since this plan was written (honest log)
+The plan above is the original, committed before any code. What changed during execution and hardening:
+- **Test runner:** Jest (not Vitest), the NestJS default, to avoid SWC decorator setup. Already reflected in section 6.
+- **New failure mode (hardening):** a model that is unreachable or times out now returns `503 EXTRACTOR_UNAVAILABLE`, distinct from
+  `502 EXTRACTION_INVALID`. Transport failures are not retried; only contract violations get the single retry.
+- **Extra tests:** `backend/test/hardening.spec.ts` covers the 503 paths and provider selection. They are not Gherkin scenarios.
+- **Dashboard aggregates:** counts by category, severity, sentiment and status. "% resolved" was dropped because there is no way
+  to change `status` (the status-update endpoint is in the Out list), so it would always read 0%.
+- **Pinned versions:** NestJS 11 and TypeScript 5.9 (newer majors broke the Jest setup).
