@@ -10,6 +10,7 @@
     "test": "npm --prefix backend test",
     "build:api": "npm --prefix backend run build",
     "build:web": "npm --prefix frontend run build",
-    "synth": "npm --prefix infra run synth"
+    "synth": "npm run bundle:api && npm run build:web && npm --prefix infra run synth -- --quiet --no-version-reporting -c apiBundleDir=../backend/dist-lambda -c siteDir=../frontend/dist",
+    "bundle:api": "npm --prefix backend run bundle:lambda"
   }
 }

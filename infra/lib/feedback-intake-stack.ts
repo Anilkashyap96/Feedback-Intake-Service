@@ -1,3 +1,4 @@
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
@@ -6,14 +7,27 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
-import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 
-const REPO_ROOT = path.join(__dirname, '..', '..');
+/**
+ * This package is INDEPENDENT of the app code: it never reads backend/ or frontend/ source. It is handed two BUILT artifacts
+ * through CDK context and fails with a clear message if they are missing:
+ *   -c apiBundleDir=<dir containing index.js, the bundled Lambda>   (backend: `npm run bundle:lambda`)
+ *   -c siteDir=<dir containing the built dashboard>                  (frontend: `npm run build`)
+ */
+function artifactDir(scope: Construct, key: string, hint: string): string {
+  const value = scope.node.tryGetContext(key);
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`Missing CDK context "${key}". ${hint}`);
+  }
+  const abs = path.resolve(value);
+  if (!fs.existsSync(abs)) throw new Error(`CDK context "${key}" points to ${abs}, which does not exist. ${hint}`);
+  return abs;
+}
 
 /**
  * One stack, one request path:
@@ -45,11 +59,12 @@ export class FeedbackIntakeStack extends cdk.Stack {
     });
 
     // --- API --------------------------------------------------------------------------------------------------
-    const apiFn = new NodejsFunction(this, 'ApiFunction', {
-      entry: path.join(REPO_ROOT, 'backend', 'src', 'lambda.ts'),
-      projectRoot: path.join(REPO_ROOT, 'backend'),
-      depsLockFilePath: path.join(REPO_ROOT, 'backend', 'package-lock.json'),
-      handler: 'handler',
+    const apiBundleDir = artifactDir(this, 'apiBundleDir', 'Build it first: `npm run bundle:lambda` in backend/, then pass -c apiBundleDir=<path>.');
+    const siteDir = artifactDir(this, 'siteDir', 'Build it first: `npm run build` in frontend/, then pass -c siteDir=<path>.');
+
+    const apiFn = new lambda.Function(this, 'ApiFunction', {
+      code: lambda.Code.fromAsset(apiBundleDir),
+      handler: 'index.handler',
       runtime: lambda.Runtime.NODEJS_22_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 512,
@@ -61,19 +76,6 @@ export class FeedbackIntakeStack extends cdk.Stack {
         ANTHROPIC_SECRET_ARN: modelKey.secretArn,
         EXTRACTOR_TIMEOUT_MS: '20000',
         TABLE_NAME: table.tableName,
-      },
-      bundling: {
-        minify: true,
-        sourceMap: true,
-        // Optional Nest peers that are never imported by this app; the AWS SDK v3 ships with the Node 22 runtime.
-        externalModules: [
-          '@aws-sdk/*',
-          '@nestjs/microservices',
-          '@nestjs/websockets',
-          '@nestjs/platform-socket.io',
-          'class-transformer',
-          'class-validator',
-        ],
       },
     });
     modelKey.grantRead(apiFn);
@@ -115,9 +117,8 @@ export class FeedbackIntakeStack extends cdk.Stack {
       },
     });
 
-    // Requires `npm run build` in /frontend first (CDK uploads frontend/dist).
     new s3deploy.BucketDeployment(this, 'DeploySite', {
-      sources: [s3deploy.Source.asset(path.join(REPO_ROOT, 'frontend', 'dist'))],
+      sources: [s3deploy.Source.asset(siteDir)],
       destinationBucket: siteBucket,
       distribution,
       distributionPaths: ['/*'],

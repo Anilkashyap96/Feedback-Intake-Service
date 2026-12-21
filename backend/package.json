@@ -6,7 +6,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "dev": "ts-node src/main.ts",
-    "test": "jest"
+    "test": "jest",
+    "bundle:lambda": "esbuild src/lambda.ts --bundle --platform=node --target=node22 --minify --sourcemap --outfile=dist-lambda/index.js --external:@aws-sdk/* --external:@nestjs/microservices --external:@nestjs/websockets --external:@nestjs/platform-socket.io --external:class-transformer --external:class-validator"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

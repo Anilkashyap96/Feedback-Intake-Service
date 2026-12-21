@@ -89,14 +89,23 @@ Test files map to the Gherkin scenarios in PLAN.md:
 
 ## Infrastructure (AWS CDK, not deployed)
 
+`infra/` is **independent of the app code**: it never reads `backend/` or `frontend/` source. It is given two *built artifacts*
+through CDK context and stops with a clear error if either is missing:
+
+| Context | What it is | How it is built |
+|---|---|---|
+| `-c apiBundleDir=<dir>` | Folder containing `index.js`, the bundled Lambda | `npm run bundle:lambda` (in `backend/`) |
+| `-c siteDir=<dir>` | Folder containing the built dashboard | `npm run build` (in `frontend/`) |
+
 ```bash
-npm run build:web      # the stack uploads frontend/dist, so build it first
-npm run synth          # writes infra/cdk.out; needs no AWS credentials
+npm run synth     # convenience: builds both artifacts, then synthesises into infra/cdk.out (no AWS credentials needed)
+
+# or run the infra package on its own, pointing it at any built artifacts:
+cd infra && npx cdk synth -c apiBundleDir=/path/to/lambda-bundle -c siteDir=/path/to/site-build
 ```
 
 `cdk synth` may log a blocked STS call when run without credentials; that is an account lookup and is harmless for a
-synth-only stack. Esbuild must be present in both `backend/` and `infra/` (both are devDependencies), because CDK
-detects it from the folder it runs in and then runs it from the backend folder.
+synth-only stack.
 
 Shape: CloudFront serves the S3-hosted dashboard and routes `/feedback*` to API Gateway (HTTP API) -> Lambda (NestJS).
 Secrets Manager holds the model key (set the value out-of-band after deploy); DynamoDB is provisioned as the target store.
@@ -106,5 +115,5 @@ Secrets Manager holds the model key (set the value out-of-band after deploy); Dy
 ```
 backend/   NestJS API (Zod contract, extraction gate, in-memory repo, Lambda entry) + Jest tests
 frontend/  React + Vite + Mantine dashboard (standalone: shares no source code with the backend)
-infra/     AWS CDK stack
+infra/     AWS CDK stack (standalone: takes built artifacts as input, shares no source code)
 ```

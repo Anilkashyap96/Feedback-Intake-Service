@@ -17,6 +17,7 @@
 | **Jest + supertest, plain test cases mapped to the Gherkin** (no Cucumber) | The brief allows it; a runner adds setup without adding signal. Test names carry the scenario names. |
 | **Extra field `text` on the record** | Lets a record be audited and re-triaged later. Everything else matches the brief. |
 | **React + Vite + Mantine; aggregates computed client-side** | Fastest route to a functional dashboard. Fine at this size; at scale this becomes a server-side aggregate endpoint. |
+| **CDK: infra takes built artifacts via context, not source paths** | The infra package has no dependency on backend/frontend code, so it can be versioned, reviewed and run on its own, and CI can build once and deploy the exact same artifact everywhere. The cost is one extra build step before `synth` (wrapped by `npm run synth`). |
 | **CDK: single stack, one CloudFront origin for UI and API** | Relative URLs, no CORS, one HTTPS endpoint. Secrets Manager for the key so it is never in the template or env config. |
 | **Pinned NestJS 11 and TypeScript 5.9** | The latest NestJS 12 is ESM-only and the latest TypeScript is not supported by ts-jest, so the newest versions broke the Jest setup. |
 
@@ -53,4 +54,4 @@
 - **AI (Claude) drafted:** PLAN.md and the Gherkin scenarios, the scaffold, the Zod schemas, the gate, controller/service/repository,
   mock extractor, the Anthropic provider, the dashboard, the CDK stack, and these documents. I should be able to explain every file above.
 - **Found by running things rather than reading them:** the esbuild decorator-metadata bug, the NestJS 12 / TypeScript 7 / ts-jest
-  incompatibilities, and the CDK esbuild detection quirk. The test-first commit for Scenario 2 is in the git history (`test: Scenario 2 ... FAILING`).
+  incompatibilities, and that CDK's bundler detects esbuild from a different folder than it runs it in (which is why infra now takes a pre-built bundle instead). The test-first commit for Scenario 2 is in the git history (`test: Scenario 2 ... FAILING`).
