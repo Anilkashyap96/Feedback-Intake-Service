@@ -1,0 +1,128 @@
+/*
+ * Dashboard styles. Deliberately small: layout, spacing, and a few readability fixes on top of Mantine.
+ * Colours come from Mantine's CSS variables, so light and dark mode both work without extra rules.
+ */
+
+:root {
+  --page-bg: var(--mantine-color-gray-0);
+  --card-bg: var(--mantine-color-white);
+  --card-border: var(--mantine-color-gray-3);
+  --head-bg: var(--mantine-color-gray-1);
+  --accent: var(--mantine-color-blue-6);
+}
+
+[data-mantine-color-scheme='dark'] {
+  --page-bg: var(--mantine-color-dark-8);
+  --card-bg: var(--mantine-color-dark-6);
+  --card-border: var(--mantine-color-dark-4);
+  --head-bg: var(--mantine-color-dark-7);
+  --accent: var(--mantine-color-blue-4);
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+}
+
+/* ---- page header ---- */
+.page-header {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 12px;
+}
+
+.page-header .subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--mantine-color-dimmed);
+}
+
+/* ---- cards (form, aggregates, table) ---- */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.agg-card {
+  border-top: 3px solid var(--accent);
+  height: 100%;
+}
+
+.agg-card .agg-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+.agg-card .agg-row {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--card-border);
+}
+
+.agg-card .agg-row:last-child {
+  border-bottom: 0;
+}
+
+/* ---- records table ---- */
+.table-wrap {
+  overflow-x: auto; /* the table scrolls sideways on narrow screens instead of breaking the page */
+}
+
+.records-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--head-bg);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.records-table td {
+  vertical-align: top;
+}
+
+.records-table .col-date {
+  white-space: nowrap;
+  color: var(--mantine-color-dimmed);
+  font-size: 13px;
+}
+
+.records-table .col-text {
+  min-width: 220px; /* summary and action wrap onto several lines rather than stretching the table */
+  max-width: 340px;
+}
+
+/* Mantine badges ellipsise their label when the cell is tight ("MEDI..."); keep the full word visible. */
+.records-table .col-sev {
+  min-width: 96px;
+}
+
+.sev-badge,
+.sev-badge .mantine-Badge-label {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.cap {
+  text-transform: capitalize;
+}
+
+.empty-row {
+  padding: 32px 0;
+}
+
+/* ---- small screens ---- */
+@media (max-width: 600px) {
+  .page-header h2 {
+    font-size: 22px;
+  }
+
+  .records-table .col-text {
+    min-width: 180px;
+  }
+}

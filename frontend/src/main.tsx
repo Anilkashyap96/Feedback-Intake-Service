@@ -1,4 +1,5 @@
 import '@mantine/core/styles.css';
+import './styles.css'; // after Mantine's styles so our rules win
 import { MantineProvider } from '@mantine/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

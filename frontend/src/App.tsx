@@ -5,6 +5,9 @@ import type { FeedbackRecord } from './types';
 
 const MAX = 2000;
 
+/** "feature_request" -> "feature request" (capitalised by CSS where shown). */
+const pretty = (value: string) => value.replace(/_/g, ' ');
+
 function countBy<K extends keyof FeedbackRecord>(records: FeedbackRecord[], key: K): Array<[string, number]> {
   const counts = new Map<string, number>();
   for (const r of records) counts.set(String(r[key]), (counts.get(String(r[key])) ?? 0) + 1);
@@ -13,8 +16,8 @@ function countBy<K extends keyof FeedbackRecord>(records: FeedbackRecord[], key:
 
 function AggregateCard({ title, rows }: { title: string; rows: Array<[string, number]> }) {
   return (
-    <Paper withBorder p="md" data-testid={`agg-${title.toLowerCase().replace(/\s+/g, '-')}`}>
-      <Text fw={600} mb="xs">
+    <Paper className="card agg-card" p="md" data-testid={`agg-${title.toLowerCase().replace(/\s+/g, '-')}`}>
+      <Text className="agg-title" mb="xs">
         {title}
       </Text>
       {rows.length === 0 ? (
@@ -23,8 +26,10 @@ function AggregateCard({ title, rows }: { title: string; rows: Array<[string, nu
         </Text>
       ) : (
         rows.map(([label, n]) => (
-          <Group key={label} justify="space-between">
-            <Text size="sm">{label}</Text>
+          <Group key={label} className="agg-row" justify="space-between">
+            <Text size="sm" className="cap">
+              {pretty(label)}
+            </Text>
             <Badge variant="light">{n}</Badge>
           </Group>
         ))
@@ -78,9 +83,12 @@ export function App() {
   return (
     <Container size="lg" py="xl">
       <Stack gap="lg">
-        <Title order={2}>Feedback Intake</Title>
+        <header className="page-header">
+          <Title order={2}>Feedback Intake</Title>
+          <p className="subtitle">Submit feedback and see how the AI classified it.</p>
+        </header>
 
-        <Paper withBorder p="md">
+        <Paper className="card" p="md">
           <Stack gap="sm">
             <Textarea
               label="Submit feedback"
@@ -118,8 +126,8 @@ export function App() {
           </Alert>
         )}
 
-        <Paper withBorder>
-          <Table striped highlightOnHover>
+        <Paper className="card table-wrap">
+          <Table className="records-table" striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Submitted</Table.Th>
@@ -134,7 +142,7 @@ export function App() {
             <Table.Tbody>
               {records.length === 0 ? (
                 <Table.Tr>
-                  <Table.Td colSpan={7}>
+                  <Table.Td colSpan={7} className="empty-row">
                     <Text c="dimmed" ta="center">
                       No feedback yet
                     </Text>
@@ -143,15 +151,17 @@ export function App() {
               ) : (
                 records.map((r) => (
                   <Table.Tr key={r.id}>
-                    <Table.Td>{new Date(r.submittedAt).toLocaleString()}</Table.Td>
-                    <Table.Td>{r.category}</Table.Td>
-                    <Table.Td>
-                      <Badge color={r.severity === 'high' ? 'red' : r.severity === 'medium' ? 'yellow' : 'gray'}>{r.severity}</Badge>
+                    <Table.Td className="col-date">{new Date(r.submittedAt).toLocaleString()}</Table.Td>
+                    <Table.Td className="cap">{pretty(r.category)}</Table.Td>
+                    <Table.Td className="col-sev">
+                      <Badge className="sev-badge" color={r.severity === 'high' ? 'red' : r.severity === 'medium' ? 'yellow' : 'gray'}>
+                        {r.severity}
+                      </Badge>
                     </Table.Td>
-                    <Table.Td>{r.sentiment}</Table.Td>
-                    <Table.Td>{r.summary}</Table.Td>
-                    <Table.Td>{r.suggestedAction}</Table.Td>
-                    <Table.Td>{r.status}</Table.Td>
+                    <Table.Td className="cap">{r.sentiment}</Table.Td>
+                    <Table.Td className="col-text">{r.summary}</Table.Td>
+                    <Table.Td className="col-text">{r.suggestedAction}</Table.Td>
+                    <Table.Td className="cap">{r.status}</Table.Td>
                   </Table.Tr>
                 ))
               )}
